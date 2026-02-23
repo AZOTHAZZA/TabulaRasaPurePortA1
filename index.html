@@ -4,35 +4,45 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Tabula Rasa - PURE PORT A</title>
 <style>
-:root { --ratio: 1.618; --bg: #0b0e11; --surface: #15191d; --accent: #6c757d; --text: #e9ecef; --border: #2d333b; }
+:root {
+    --ratio: 1.618;
+    --bg: #0b0e11;
+    --surface: #15191d;
+    --accent: #6c757d;
+    --text: #e9ecef;
+    --border: #2d333b;
+    --gold: #d4a017;
+}
 body { font-family: 'Inter', 'Noto Sans JP', sans-serif; margin: 0; background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
-#viewport { flex-grow: 1; overflow-y: auto; padding: 15px; padding-bottom: 150px; }
-header { background: #000; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--accent); }
+#viewport { flex-grow: 1; overflow-y: auto; padding: 15px; scroll-behavior: smooth; padding-bottom: 150px; }
+header { background: #000; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--gold); }
 .brand { font-weight: 800; color: #fff; font-size: 0.85rem; letter-spacing: 0.15em; }
 nav { display: flex; background: #000; border-bottom: 1px solid #333; }
 .tab { flex: 1; padding: 12px; border: none; background: none; color: #666; font-size: 0.65rem; cursor: pointer; }
-.tab.active { color: #fff; border-bottom: 2px solid var(--accent); background: #1a1a1a; }
+.tab.active { color: var(--gold); border-bottom: 2px solid var(--gold); background: #15191d; }
 .pane { display: none; }
 .pane.active { display: block; }
 .card { background: var(--surface); border-radius: 10px; border: 1px solid var(--border); padding: 15px; margin-bottom: 15px; }
-.card-title { font-size: 0.6rem; font-weight: 700; color: #768390; margin-bottom: 10px; text-transform: uppercase; border-left: 3px solid var(--accent); padding-left: 10px; }
+.card-title { font-size: 0.6rem; font-weight: 700; color: #768390; margin-bottom: 10px; text-transform: uppercase; border-left: 3px solid var(--gold); padding-left: 10px; }
 .grid-mini { display: grid; grid-template-columns: repeat(auto-fit, minmax(75px, 1fr)); gap: 6px; }
-.data-node { background: rgba(0,0,0,0.2); border: 1px solid var(--border); padding: 5px; border-radius: 4px; text-align: center; }
+.data-node { background: rgba(0,0,0,0.3); border: 1px solid var(--border); padding: 5px; border-radius: 4px; text-align: center; }
 .label { font-size: 0.5rem; color: #768390; }
-.value { font-family: monospace; font-weight: bold; font-size: 0.7rem; color: #00ff00; }
+.value { font-family: monospace; font-weight: bold; font-size: 0.7rem; color: var(--gold); text-shadow: 0 0 5px rgba(212, 160, 23, 0.3); }
 .btn { width: 100%; padding: 12px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.75rem; margin-top: 5px; }
 .btn-neutral { background: var(--accent); color: #fff; }
 .btn-danger { background: #a71d2a; color: #fff; }
-.btn-bridge { background: #4a3f35; color: #d4a017; border: 1px solid #d4a017; }
-input, select { width: 100%; padding: 10px; margin-bottom: 8px; border: 1px solid #444; border-radius: 6px; background: #000; color: #fff; }
-#port-log { font-family: 'Courier New', monospace; font-size: 0.6rem; height: 120px; overflow-y: auto; background: #000; padding: 8px; color: #8b949e; border: 1px solid var(--border); line-height: 1.4; }
+.btn-bridge { background: #1c1912; color: var(--gold); border: 1px solid var(--gold); }
+input, select { width: 100%; padding: 10px; margin-bottom: 8px; border: 1px solid #2d333b; border-radius: 6px; background: #000; color: #fff; }
+#port-log { font-family: 'Courier New', monospace; font-size: 0.6rem; height: 120px; overflow-y: auto; background: #000; padding: 8px; color: var(--gold); border: 1px solid var(--border); line-height: 1.4; opacity: 0.8; }
+#import-manifest.active { animation: pulse-gold 2s infinite; color: var(--gold); border: 1px solid var(--gold); }
+@keyframes pulse-gold { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
 </style>
 </head>
 <body>
 <header>
     <div class="brand">PURE PORT A</div>
     <div style="display:flex; gap:10px; align-items:center;">
-        <select id="ui-lang" style="width:auto; margin-bottom:0; font-size: 0.6rem;" onchange="updateLabels()">
+        <select id="ui-lang" style="width:auto; margin-bottom:0; font-size: 0.6rem;">
             <option value="jp">JP</option><option value="en">EN</option>
         </select>
         <a href="https://azothazza.github.io/TabulaRasaPurePortB/" class="btn-bridge" style="text-decoration:none; padding:5px 10px; font-size:0.6rem;">JUMP B</a>
@@ -84,53 +94,37 @@ input, select { width: 100%; padding: 10px; margin-bottom: 8px; border: 1px soli
     </section>
 </main>
 <script>
-// --- [1. 定義] 真名 (System ID) と 通称 (UI Label) の習合 ---
-const PURE_MAP = {
-    "USD_Liquid": "USD", "JPY_Liquid": "JPY", "EUR_Liquid": "EUR",
-    "AI_REQUEST_Logos": "AI_LOGOS", "PHI_1.618_Ratio": "PHI",
-    "BRENT_OIL_Mass": "OIL", "GOLD_Mass": "GOLD",
-    "BTC_Law": "BTC", "ETH_Law": "ETH", "SOL_Law": "SOL",
-    "SPX_Social": "SPX", "NDX_Social": "NDX", "NIKKEI_Social": "NIKKEI",
-    "BOOT_Moral": "BOOT", "SOLIDITY_Execute": "Solidity",
-    "STORAGE_Memory": "STORAGE", "INDEX_HTML_Layer": "index.html",
-    "BIN_Structure": ".bin", "JS_Energy": ".js", "CSS_Order": ".css",
-    "JSON_DENSITY": ".json", "UNICODE_Cell": "Unicode",
-    "AI_CORE_Self": "AI_CORE", "THOUGHT_Process": "THOUGHT",
-    "PROMPT_Intent": "PROMPT", "GEN_MEDIA_Phenomena": "GEN_DATA",
-    "SWIFT_Logic": "SWIFT", "KOTLIN_Logic": "KOTLIN",
-    "FONT_Core": "FONT", "GLYPH_Shape": "GLYPH", "KERNING_Space": "KERNING",
-    "BIOLOGY_Life": "BIOLOGY", "ESTHETICS_Beauty": "ESTHETICS", "QUALIA_Pure": "QUALIA"
-};
-
-const COLOR_SYSTEM = Object.keys(PURE_MAP);
+// --- [1. 定義] 34資産の真名（Port Bと完全一致） ---
+const COLOR_SYSTEM = ["PURE","USD","JPY","EUR","BTC","ETH","MATIC","N","W","J","bps","bit","byte","BOOT","Solidity","STORAGE","index.html",".bin",".js",".css",".json","Unicode","AI_CORE","THOUGHT","PROMPT","GEN_DATA","SWIFT","KOTLIN","FONT_CORE","GLYPH","KERNING","BIOLOGY","ESTHETICS","QUALIA"];
 let studio = { z: 0.05, w: 0.0, ports: { warehouse: {}, export: {}, import: {} }, logs: [] };
 
-// --- [2. 初期化・保存・読込] ---
-const STORAGE_KEY = document.title.includes("PORT A") ? 'TR_PORT_A_CORE' : 'TR_PORT_B_CORE';
+// --- [2. Port A 専用設定] ---
+const STORAGE_KEY = 'TR_PORT_A_CORE';
+const INBOUND_BRIDGE_KEY = 'TR_Bridge_to_PORT_A'; // Bから来るシグナル
+const OUTBOUND_BRIDGE_KEY = 'TR_Bridge_to_PORT_B'; // Bへ送るシグナル
 
 function init() {
-    COLOR_SYSTEM.forEach(c => { 
-        studio.ports.warehouse[c] = 0; 
-        studio.ports.export[c] = 0; 
-        studio.ports.import[c] = 0; 
+    COLOR_SYSTEM.forEach(c => {
+        studio.ports.warehouse[c] = 0; studio.ports.export[c] = 0; studio.ports.import[c] = 0;
     });
-    studio.logs = ["PORT INITIALIZED"];
+    studio.logs = ["PORT A: INITIALIZED"];
 }
 
 function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(studio)); }
 
-function load() { 
-    const data = JSON.parse(localStorage.getItem(STORAGE_KEY)); 
-    if (data) studio = data; else init(); 
-    render(); 
+function load() {
+    const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (data) studio = data; else init();
+    render();
 }
 
 // --- [3. 描画ロジック] ---
 function renderGrid(id, w, e = null, i = null) {
-    document.getElementById(id).innerHTML = COLOR_SYSTEM.map(c => {
+    const target = document.getElementById(id);
+    if(!target) return;
+    target.innerHTML = COLOR_SYSTEM.map(c => {
         const val = (w[c] || 0) + (e ? (e[c] || 0) : 0) + (i ? (i[c] || 0) : 0);
-        const displayName = PURE_MAP[c]; // UIには通称を表示
-        return `<div class="data-node"><div class="label">${displayName}</div><div class="value">${val.toLocaleString()}</div></div>`;
+        return `<div class="data-node"><div class="label">${c}</div><div class="value">${val.toLocaleString()}</div></div>`;
     }).join('');
 }
 
@@ -143,10 +137,17 @@ function addLog(msg) {
 function render() {
     renderGrid('total-display', studio.ports.warehouse, studio.ports.export, studio.ports.import);
     renderGrid('export-display', studio.ports.export);
-    // 自身のポート宛のブリッジを確認
-    const bridgeKey = document.title.includes("PORT A") ? 'TR_Bridge_to_PORT_A' : 'TR_Bridge_to_PORT_B';
-    const inc = localStorage.getItem(bridgeKey);
-    document.getElementById('import-manifest').innerHTML = inc ? "[捕捉] シグナル検知" : "待機なし";
+    const inc = localStorage.getItem(INBOUND_BRIDGE_KEY);
+    const manifest = document.getElementById('import-manifest');
+    if(manifest) {
+        if(inc) {
+            manifest.innerHTML = `<span style="color:#d4a017;">[捕捉] Port Bからのシグナル</span>`;
+            manifest.classList.add('active');
+        } else {
+            manifest.innerHTML = "待機なし";
+            manifest.classList.remove('active');
+        }
+    }
     document.getElementById('z-val').textContent = studio.z.toFixed(4);
     document.getElementById('w-val').textContent = studio.w.toFixed(4);
     document.getElementById('port-log').innerHTML = studio.logs.join('<br>');
@@ -157,8 +158,8 @@ function vanningAction() {
     const unit = document.getElementById('color-choice').value;
     const amount = parseFloat(document.getElementById('brush-intensity').value);
     studio.ports.warehouse[unit] = (studio.ports.warehouse[unit] || 0) + amount;
-    studio.z += 0.0001; 
-    addLog(`VANNING: ${amount} ${PURE_MAP[unit]}`); 
+    studio.z += 0.0001;
+    addLog(`VANNING: ${amount} ${unit}`);
     save(); render();
 }
 
@@ -168,7 +169,7 @@ function transportAction() {
     if((studio.ports.warehouse[unit] || 0) >= amount) {
         studio.ports.warehouse[unit] -= amount;
         studio.ports.export[unit] = (studio.ports.export[unit] || 0) + amount;
-        addLog(`READY TO EXPORT: ${amount} ${PURE_MAP[unit]}`); 
+        addLog(`READY TO EXPORT (to B): ${amount} ${unit}`);
         save(); render();
     }
 }
@@ -177,56 +178,52 @@ function sailingAction() {
     const unit = document.getElementById('color-choice').value;
     const amount = studio.ports.export[unit];
     if(amount > 0) {
-        // AならBへ、BならAへ
-        const targetBridge = document.title.includes("PORT A") ? 'TR_Bridge_to_PORT_B' : 'TR_Bridge_to_PORT_A';
-        localStorage.setItem(targetBridge, JSON.stringify({unit, amount, from: document.title}));
+        // Port B 宛のブリッジにデータを射出
+        localStorage.setItem(OUTBOUND_BRIDGE_KEY, JSON.stringify({unit, amount, from: "PORT A"}));
         studio.ports.export[unit] = 0; studio.w += 0.0001;
-        addLog(`SAILED: ${amount} ${PURE_MAP[unit]}`); 
+        addLog(`SAILED TO PORT B: ${amount} ${unit}`);
         save(); render();
     }
 }
 
 function arrivalAction() {
-    const bridgeKey = document.title.includes("PORT A") ? 'TR_Bridge_to_PORT_A' : 'TR_Bridge_to_PORT_B';
-    const inc = JSON.parse(localStorage.getItem(bridgeKey));
+    const inc = JSON.parse(localStorage.getItem(INBOUND_BRIDGE_KEY));
     if(inc) {
         studio.ports.import[inc.unit] = (studio.ports.import[inc.unit] || 0) + inc.amount;
-        addLog(`ARRIVAL: ${inc.amount} ${PURE_MAP[inc.unit]}`);
-        localStorage.removeItem(bridgeKey); 
+        addLog(`ARRIVAL FROM B: ${inc.amount} ${inc.unit}`);
+        localStorage.removeItem(INBOUND_BRIDGE_KEY);
         save(); render();
     }
 }
 
 function devanningAction() {
-    COLOR_SYSTEM.forEach(c => { 
-        studio.ports.warehouse[c] = (studio.ports.warehouse[c] || 0) + (studio.ports.import[c] || 0); 
-        studio.ports.import[c] = 0; 
+    COLOR_SYSTEM.forEach(c => {
+        studio.ports.warehouse[c] = (studio.ports.warehouse[c] || 0) + (studio.ports.import[c] || 0);
+        studio.ports.import[c] = 0;
     });
-    addLog(`DEVANNING COMPLETE`); 
+    addLog(`DEVANNING COMPLETE`);
     save(); render();
 }
 
 function showPane(id) {
     document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
-    document.getElementById('pane-' + id).classList.add('active');
+    document.getElementById('pane-' + id)?.classList.add('active');
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    document.getElementById('tab-' + id).classList.add('active');
+    document.getElementById('tab-' + id)?.classList.add('active');
 }
 
 function executeClean() {
-    if(confirm("港の内部（倉庫・日誌）のみをリセットしますか？")) {
-        init(); save(); location.reload();
-    }
+    if(confirm("Port A をリセットしますか？")) { init(); save(); location.reload(); }
 }
 
-// --- [5. 初期化実行] ---
-const sel = document.getElementById('color-choice');
-COLOR_SYSTEM.forEach(c => {
-    sel.add(new Option(PURE_MAP[c], c)); // 表示は通称、値(value)は真名
+document.addEventListener('DOMContentLoaded', () => {
+    const sel = document.getElementById('color-choice');
+    if(sel) COLOR_SYSTEM.forEach(c => sel.add(new Option(c, c)));
+    load();
 });
-document.addEventListener('DOMContentLoaded', load);
 </script>
 </body>
 </html>
 
+ 
 
